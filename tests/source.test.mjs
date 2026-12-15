@@ -7,7 +7,7 @@ test('homepage exact SEO title and H1', () => {const s=read('src/pages/index.ast
 test('no unverified locations and no fake structured data', () => {for (const f of ['src/pages/index.astro','src/pages/leistungen.astro','src/pages/kosten.astro']) {const s=read(f);assert.doesNotMatch(s,/Küsnacht|Zollikon|Meilen|LocalBusiness|AggregateRating/);}});
 test('non-production enquiry requests stay gated', () => {
   assert.equal(productionReady(new URL('https://garden-preview.vercel.app/')), false);
-  assert.match(read('src/pages/offerte.astro'), /productionReady\(Astro.url\)/);
+  assert.match(read('src/components/EnquiryForm.astro'), /productionReady\(Astro.url\)/);
   assert.match(read('src/pages/api/enquiry.ts'), /productionReady\(url\)/);
 });
 test('server acknowledges only after the Apps Script result succeeds', () => {
