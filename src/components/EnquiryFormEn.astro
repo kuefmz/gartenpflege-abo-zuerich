@@ -3,7 +3,7 @@ import { productionReady, release } from '../lib/production';
 const formEnabled = productionReady(Astro.url);
 ---
 <div class="form">{!formEnabled && <div class="status" role="status" style="margin-bottom:25px"><strong>Online enquiries are currently unavailable.</strong><p style="margin:8px 0 0">Please try again later.</p></div>}
-<form id="enquiry" action={release.appsScriptUrl} method="post" novalidate data-enabled={String(formEnabled)}>
+<div class="form-progress"><p class="fine" id="progress-label">Your enquiry: 0% complete</p><div class="progress-track" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span style="width:0%"></span></div></div><form id="enquiry" action={release.appsScriptUrl} method="post" novalidate data-enabled={String(formEnabled)}>
 <div class="grid2"><div class="field"><label for="postcode">Postcode *</label><input id="postcode" name="postcode" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{3}" minlength="4" maxlength="4" required placeholder="z. B. 8003" disabled={!formEnabled}/></div><div class="field"><label for="municipality">Town or city *</label><input id="municipality" name="municipality" autocomplete="address-level2" maxlength="80" required placeholder="z. B. Zürich" disabled={!formEnabled}/></div></div>
 <div class="field"><label for="gardenSize">Approximate garden size *</label><select id="gardenSize" name="gardenSize" required disabled={!formEnabled}><option value="">Please select</option><option value="under100">Under 100 m²</option><option value="100-300">100–300 m²</option><option value="301-600">301–600 m²</option><option value="over600">Over 600 m²</option><option value="unknown">Not sure yet</option></select></div>
 <fieldset><legend>Required work * (select at least one)</legend><div class="choices"><label class="choice"><input type="checkbox" name="tasks" value="lawn" disabled={!formEnabled}/> Lawn care</label><label class="choice"><input type="checkbox" name="tasks" value="hedges" disabled={!formEnabled}/> Hedge trimming</label><label class="choice"><input type="checkbox" name="tasks" value="weeding" disabled={!formEnabled}/> Flower beds / weeding</label><label class="choice"><input type="checkbox" name="tasks" value="pruning" disabled={!formEnabled}/> Perennials / shrubs</label><label class="choice"><input type="checkbox" name="tasks" value="leaves" disabled={!formEnabled}/> Leaf clearing / autumn care</label><label class="choice"><input type="checkbox" name="tasks" value="other" disabled={!formEnabled}/> Other maintenance</label></div></fieldset>
@@ -96,4 +96,18 @@ const formEnabled = productionReady(Astro.url);
       }
     });
   }
+  const progressForm = document.querySelector<HTMLFormElement>('#enquiry');
+  const updateProgress = () => {
+    if (!progressForm) return;
+    const data = new FormData(progressForm);
+    const fields = ['postcode','municipality','gardenSize','frequency','fullName','contactMethod','contact','privacyAccepted','tasks'];
+    const percent = Math.round(fields.filter(k=>String(data.get(k)||'').trim()).length/fields.length*100);
+    const bar=document.querySelector<HTMLElement>('.progress-track');
+    bar?.setAttribute('aria-valuenow',String(percent));
+    const fill=bar?.querySelector('span');if(fill)fill.style.width=percent+'%';
+    const label=document.querySelector('#progress-label');if(label)label.textContent="Your enquiry: "+percent+"% complete";
+  };
+  progressForm?.addEventListener('input',updateProgress);
+  progressForm?.addEventListener('change',updateProgress);
+  progressForm?.addEventListener('reset',()=>requestAnimationFrame(updateProgress));
 </script>
