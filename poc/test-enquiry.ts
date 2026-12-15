@@ -36,3 +36,5 @@ if (button && status && location.origin === canonicalOrigin) {
     }
   });
 }
+
+export {};
