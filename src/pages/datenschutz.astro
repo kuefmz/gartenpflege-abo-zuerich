@@ -9,7 +9,7 @@ const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
   <section class="page-hero"><div class="shell"><h1>Datenschutz</h1></div></section>
   <section><div class="shell text-width">
     <h2>Verantwortliche Stelle</h2>
-    {live ? <p>{name}. Kontakt: <a href="/offerte/">Online-Formular</a>.</p> : <p class="status">Diese Vorschau nimmt keine Anfragen entgegen. Der Betreiber wird vor der Freischaltung bestätigt.</p>}
+    {live ? <p>{name}. Kontakt: <a href="/offerte/">Online-Formular</a>.</p> : <p class="status">Derzeit werden keine Online-Anfragen entgegengenommen. Die Betreiberangaben werden ergänzt.</p>}
     <h2>Technischer Betrieb</h2>
     <p>Die Website wird über Vercel bereitgestellt. Dabei können technische Verbindungsdaten wie IP-Adresse, aufgerufene Seite und Zeitpunkt des Abrufs verarbeitet werden, um die Website auszuliefern, Störungen zu beheben und Missbrauch zu verhindern.</p>
     {live && <>
@@ -27,6 +27,6 @@ const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
     <h2>Bearbeitung im Ausland</h2>
     <p>Die genannten Dienste können Daten auch ausserhalb der Schweiz verarbeiten. Weitere Informationen zu den Diensten finden Sie in den Datenschutzhinweisen von <a href="https://vercel.com/legal/privacy-policy">Vercel</a> und <a href="https://policies.google.com/privacy?hl=de-CH">Google</a>.</p>
     <h2>Ihre Rechte</h2>
-    {live ? <p>Nutzen Sie das <a href="/offerte/">Online-Formular</a>, wenn Sie Auskunft, Berichtigung oder Löschung Ihrer Daten wünschen oder eine Frage zur Bearbeitung haben.</p> : <p>Das Online-Formular ist in dieser Vorschau noch nicht freigeschaltet.</p>}
+    {live ? <p>Nutzen Sie das <a href="/offerte/">Online-Formular</a>, wenn Sie Auskunft, Berichtigung oder Löschung Ihrer Daten wünschen oder eine Frage zur Bearbeitung haben.</p> : <p>Das Online-Formular ist derzeit nicht verfügbar.</p>}
   </div></section>
 </Base>
