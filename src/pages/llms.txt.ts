@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
-import { productionReady, siteOrigin } from '../lib/production';
+import { publicSite, siteOrigin } from '../lib/production';
 
 export const GET: APIRoute = ({ url }) => {
-  if (!productionReady(url)) return new Response(null, { status: 404 });
+  if (!publicSite(url)) return new Response(null, { status: 404 });
   return new Response(`# Gartenpflege Abo Zürich
 
 > Deutschschweizer Informationen zur regelmässigen Pflege von Privatgärten und zur Vorbereitung einer unverbindlichen Anfrage. Kein eigener Gartenbaubetrieb.
