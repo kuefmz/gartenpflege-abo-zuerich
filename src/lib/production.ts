@@ -1,5 +1,6 @@
+import { articles } from './articles';
 export const siteOrigin = 'https://gartenpflege-abo-zuerich.ch';
-export const publicPaths = ['/', '/leistungen/', '/kosten/', '/offerte/', '/datenschutz/', '/impressum/', '/gartenpflege-kalender/', '/gartenunterhalt-kosten/', '/rasenpflege/', '/en/'];
+export const publicPaths = ['/', '/leistungen/', '/kosten/', '/offerte/', '/datenschutz/', '/impressum/', '/gartenpflege-kalender/', '/gartenunterhalt-kosten/', '/rasenpflege/', '/en/', '/blog/', '/en/blog/', ...articles.flatMap(a=>['/blog/'+a[0]+'/', '/en/blog/'+a[0]+'/'])];
 
 // Fill only with operator-confirmed information, and leave launchApproved false
 // until the production-path storage and notification checks pass.
