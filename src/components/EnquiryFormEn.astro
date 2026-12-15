@@ -1,0 +1,99 @@
+---
+import { productionReady, release } from '../lib/production';
+const formEnabled = productionReady(Astro.url);
+---
+<div class="form">{!formEnabled && <div class="status" role="status" style="margin-bottom:25px"><strong>Online enquiries are currently unavailable.</strong><p style="margin:8px 0 0">Please try again later.</p></div>}
+<form id="enquiry" action={release.appsScriptUrl} method="post" novalidate data-enabled={String(formEnabled)}>
+<div class="grid2"><div class="field"><label for="postcode">Postcode *</label><input id="postcode" name="postcode" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{3}" minlength="4" maxlength="4" required placeholder="z. B. 8003" disabled={!formEnabled}/></div><div class="field"><label for="municipality">Town or city *</label><input id="municipality" name="municipality" autocomplete="address-level2" maxlength="80" required placeholder="z. B. Zürich" disabled={!formEnabled}/></div></div>
+<div class="field"><label for="gardenSize">Approximate garden size *</label><select id="gardenSize" name="gardenSize" required disabled={!formEnabled}><option value="">Please select</option><option value="under100">Under 100 m²</option><option value="100-300">100–300 m²</option><option value="301-600">301–600 m²</option><option value="over600">Over 600 m²</option><option value="unknown">Not sure yet</option></select></div>
+<fieldset><legend>Required work * (select at least one)</legend><div class="choices"><label class="choice"><input type="checkbox" name="tasks" value="lawn" disabled={!formEnabled}/> Lawn care</label><label class="choice"><input type="checkbox" name="tasks" value="hedges" disabled={!formEnabled}/> Hedge trimming</label><label class="choice"><input type="checkbox" name="tasks" value="weeding" disabled={!formEnabled}/> Flower beds / weeding</label><label class="choice"><input type="checkbox" name="tasks" value="pruning" disabled={!formEnabled}/> Perennials / shrubs</label><label class="choice"><input type="checkbox" name="tasks" value="leaves" disabled={!formEnabled}/> Leaf clearing / autumn care</label><label class="choice"><input type="checkbox" name="tasks" value="other" disabled={!formEnabled}/> Other maintenance</label></div></fieldset>
+<div class="field"><label for="frequency">Preferred frequency *</label><select name="frequency" id="frequency" required disabled={!formEnabled}><option value="">Please select</option><option value="weekly">Weekly in season</option><option value="biweekly">Every two weeks in season</option><option value="monthly">Monthly</option><option value="seasonal">Several times a year</option><option value="unsure">I need advice</option></select></div>
+<div class="field"><label for="notes">Additional details (optional)</label><textarea id="notes" name="notes" maxlength="1000" placeholder="e.g. long hedge, slope, green waste removal" disabled={!formEnabled}></textarea></div>
+<div class="grid2"><div class="field"><label for="fullName">Your name *</label><input id="fullName" name="fullName" maxlength="120" autocomplete="name" required disabled={!formEnabled}/></div><div class="field"><label for="contactMethod">Preferred contact method *</label><select id="contactMethod" name="contactMethod" required disabled={!formEnabled}><option value="">Please select</option><option value="email">Email</option><option value="phone">Phone</option></select></div></div>
+<div class="field"><label for="contact">Email address or phone number * (matching contact method)</label><input id="contact" name="contact" maxlength="160" autocomplete="on" required disabled={!formEnabled}/></div>
+<div class="field"><label class="choice"><input type="checkbox" name="privacyAccepted" value="yes" required disabled={!formEnabled}/><span>I have read the <a href="/datenschutz/">privacy notice</a> and agree to storage of my details to process my enquiry. *</span></label></div>
+<div class="hidden-field" aria-hidden="true"><label for="website">Website (leave blank)</label><input id="website" name="website" tabindex="-1" autocomplete="off" disabled={!formEnabled}/></div>
+<button class="button" type="submit" disabled={!formEnabled}>Request a free quote</button><p id="form-status" class="status is-hidden" role="status" aria-live="polite" style="margin-top:16px"></p><p class="fine" style="margin-top:15px">No automatic sharing with third parties. Separate consent will be requested before any referral.</p>
+</form></div>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#enquiry');
+  if (form?.dataset.enabled === 'true') {
+    const status = document.querySelector<HTMLElement>('#form-status');
+    const method = document.querySelector<HTMLSelectElement>('#contactMethod');
+    const contact = document.querySelector<HTMLInputElement>('#contact');
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const idleLabel = button?.textContent || 'Request a free quote';
+    const failure = 'Receipt of your enquiry could not be confirmed. Please try again later.';
+    let pending = false;
+    let started = false;
+    const track = (name: 'generate_lead' | 'form_start' | 'form_error') =>
+      document.dispatchEvent(new CustomEvent('garden:analytics', { detail: name }));
+    const show = (message: string) => {
+      if (!status) return;
+      status.classList.remove('is-hidden');
+      status.textContent = message;
+    };
+    const syncContact = () => {
+      if (!contact || !method) return;
+      contact.type = method.value === 'email' ? 'email' : method.value === 'phone' ? 'tel' : 'text';
+      contact.autocomplete = method.value === 'email' ? 'email' : method.value === 'phone' ? 'tel' : 'on';
+    };
+    method?.addEventListener('change', syncContact);
+    form.addEventListener('input', (event) => {
+      if (!started && event.isTrusted && (event.target as HTMLElement | null)?.id !== 'website') {
+        started = true;
+        track('form_start');
+      }
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (pending) return;
+      if (!form.reportValidity()) {
+        show('Please check the highlighted fields.');
+        track('form_error');
+        return;
+      }
+      if (!form.querySelector('input[name="tasks"]:checked')) {
+        show('Please select at least one task.');
+        form.querySelector<HTMLInputElement>('input[name="tasks"]')?.focus();
+        track('form_error');
+        return;
+      }
+      pending = true;
+      if (button) { button.disabled = true; button.textContent = 'Sending …'; }
+      show('Submitting enquiry …');
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST', body: JSON.stringify({...Object.fromEntries(new FormData(form)), tasks: new FormData(form).getAll('tasks')}), headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          credentials: 'omit', signal: AbortSignal.timeout(16000)
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || result?.ok !== true || typeof result.reference !== 'string' ||
+            !/^[A-Za-z0-9][A-Za-z0-9_-]{5,79}$/.test(result.reference)) {
+          const errors: Record<number, string> = {
+            403: 'Please submit directly through this form.',
+            409: 'An identical enquiry has already been submitted.',
+            413: 'Please shorten your notes.',
+            422: 'Please check your postcode and contact details.',
+            429: 'Too many requests. Please try again later.'
+          };
+          show(errors[response.status] || failure);
+          track('form_error');
+          return;
+        }
+        show((result.duplicate === true ? 'This enquiry has already been saved. Reference: ' :
+          'Your enquiry has been saved. Thank you. Reference: ') + result.reference);
+        if (result.duplicate !== true) track('generate_lead');
+        form.reset();
+        syncContact();
+        started = false;
+      } catch {
+        show(failure);
+        track('form_error');
+      } finally {
+        pending = false;
+        if (button) { button.disabled = false; button.textContent = idleLabel; }
+      }
+    });
+  }
+</script>
