@@ -5,7 +5,9 @@ export const publicPaths = ['/', '/leistungen/', '/kosten/', '/offerte/', '/date
 // until the production-path storage and notification checks pass.
 export const release = {
   launchApproved: false as boolean,
-  operator: { name: '', address: '', email: '', retention: '' },
+  // Review legal operator disclosures and whether form-only contact is sufficient before enabling.
+  legalReviewApproved: false as boolean,
+  operator: { name: '', retention: '' },
   appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzvns-kxu-wuKob1HVXQL09rSIK_XXa5_-Z8reYHVCw08JibuBLFJRJ6SA8uX8NNo3c/exec',
   analyticsId: 'G-SL0ZSP1CKB'
 };
@@ -21,10 +23,9 @@ export function appsScriptEndpoint(value: string): URL | null {
 }
 
 export function productionReady(url: URL) {
-  const { name, address, email, retention } = release.operator;
-  return url.origin === siteOrigin && release.launchApproved && Boolean(
-    name.trim() && address.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-    retention.trim() && appsScriptEndpoint(release.appsScriptUrl)
+  const { name, retention } = release.operator;
+  return url.origin === siteOrigin && release.launchApproved && release.legalReviewApproved && Boolean(
+    name.trim() && retention.trim() && appsScriptEndpoint(release.appsScriptUrl)
   );
 }
 

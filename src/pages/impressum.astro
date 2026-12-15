@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { productionReady, release } from '../lib/production';
-const { name, address, email } = release.operator;
+const { name } = release.operator;
 const live = productionReady(Astro.url);
 ---
 <Base title="Impressum | Gartenpflege Abo Zürich" description="Angaben zum Betreiber und zur Rolle von Gartenpflege Abo Zürich." path="/impressum/">
   <section class="page-hero"><div class="shell"><h1>Impressum</h1></div></section>
   <section><div class="shell text-width">
-    {live ? <><p><strong>Betreiber:</strong> {name}</p><p style="white-space:pre-line"><strong>Postanschrift:</strong> {address}</p><p><strong>E-Mail:</strong> <a href={`mailto:${email}`}>{email}</a></p></> : <p class="status">Die bestätigten Betreiber- und Kontaktdaten werden vor der Freischaltung veröffentlicht.</p>}
+    {live ? <><p><strong>Betreiber:</strong> {name}</p><p>Kontakt: <a href="/offerte/">Online-Formular</a>.</p></> : <p class="status">Dies ist eine Vorschau. Der Betreiber wird vor der Freischaltung bestätigt. Das <a href="/offerte/">Online-Formular</a> ist noch geschlossen.</p>}
     <p>Gartenpflege Abo Zürich ist ein unabhängiges Informations- und Anfrageprojekt. Wir sind kein ausführender Gartenbaubetrieb und leiten keine Anfrage automatisch an Gartenpflegebetriebe weiter. Die Anfrage allein begründet keinen Vertrag und garantiert weder eine Offerte noch einen Einsatz.</p>
   </div></section>
 </Base>

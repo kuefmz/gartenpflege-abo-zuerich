@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { analyticsMeasurementId, productionReady, release } from '../lib/production';
-const { name, email, retention } = release.operator;
+const { name, retention } = release.operator;
 const live = productionReady(Astro.url);
 const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
 ---
@@ -9,7 +9,7 @@ const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
   <section class="page-hero"><div class="shell"><h1>Datenschutz</h1></div></section>
   <section><div class="shell text-width">
     <h2>Verantwortliche Stelle</h2>
-    {live ? <p>{name}, <a href={`mailto:${email}`}>{email}</a>. Die Postanschrift steht im <a href="/impressum/">Impressum</a>.</p> : <p class="status">Diese Vorschau nimmt keine Anfragen entgegen. Die Betreiberangaben werden vor der Freischaltung ergänzt.</p>}
+    {live ? <p>{name}. Kontakt: <a href="/offerte/">Online-Formular</a>.</p> : <p class="status">Diese Vorschau nimmt keine Anfragen entgegen. Der Betreiber wird vor der Freischaltung bestätigt.</p>}
     <h2>Technischer Betrieb</h2>
     <p>Die Website wird über Vercel bereitgestellt. Dabei können technische Verbindungsdaten wie IP-Adresse, aufgerufene Seite und Zeitpunkt des Abrufs verarbeitet werden, um die Website auszuliefern, Störungen zu beheben und Missbrauch zu verhindern.</p>
     {live && <>
@@ -27,6 +27,6 @@ const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
     <h2>Bearbeitung im Ausland</h2>
     <p>Die genannten Dienste können Daten auch ausserhalb der Schweiz verarbeiten. Weitere Informationen zu den Diensten finden Sie in den Datenschutzhinweisen von <a href="https://vercel.com/legal/privacy-policy">Vercel</a> und <a href="https://policies.google.com/privacy?hl=de-CH">Google</a>.</p>
     <h2>Ihre Rechte</h2>
-    <p>Sie können sich für Auskunft, Berichtigung oder Löschung Ihrer Daten oder für Fragen zur Bearbeitung an die verantwortliche Stelle wenden. Die Kontaktangaben stehen im <a href="/impressum/">Impressum</a>.</p>
+    {live ? <p>Nutzen Sie das <a href="/offerte/">Online-Formular</a>, wenn Sie Auskunft, Berichtigung oder Löschung Ihrer Daten wünschen oder eine Frage zur Bearbeitung haben.</p> : <p>Das Online-Formular ist in dieser Vorschau noch nicht freigeschaltet.</p>}
   </div></section>
 </Base>
