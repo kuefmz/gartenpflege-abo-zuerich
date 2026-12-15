@@ -12,11 +12,11 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@astrojs/node": "^9.5.1",
     "@astrojs/sitemap": "^3.4.2",
     "astro": "^5.16.0",
     "@upstash/redis": "^1.35.0",
-    "zod": "^3.25.0"
+    "zod": "^3.25.0",
+    "@astrojs/vercel": "^8.2.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

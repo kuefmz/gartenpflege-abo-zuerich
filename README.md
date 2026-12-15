@@ -16,7 +16,7 @@ npm run build
 npm run dev
 ```
 
-The production build uses the Astro Node server adapter and requires Node 20.19+. On Vercel choose Astro framework, connect this GitHub repository, and set `PUBLIC_LAUNCH_READY=false` and `ENABLE_ENQUIRIES=false` for previews. Ensure preview URLs are access-controlled where available, and always contain noindex headers/robots directives. Do not connect the apex domain until legal identity, services and lead handling are approved. **No live preview URL is available until a deployment succeeds.**
+The production build uses the Astro Vercel adapter and requires Node 20.19+. On Vercel choose Astro framework, connect this GitHub repository, and set `PUBLIC_LAUNCH_READY=false` and `ENABLE_ENQUIRIES=false` for previews. Ensure preview URLs are access-controlled where available, and always contain noindex headers/robots directives. Do not connect the apex domain until legal identity, services and lead handling are approved. **No live preview URL is available until a deployment succeeds.**
 
 ## Before public launch – must complete
 
