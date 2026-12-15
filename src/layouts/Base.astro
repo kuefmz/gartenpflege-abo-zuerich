@@ -3,6 +3,8 @@ import Analytics from '../components/Analytics.astro';
 import { analyticsMeasurementId, publicSite, siteOrigin } from '../lib/production';
 interface Props { title: string; description: string; path?: string; }
 const { title, description, path = Astro.url.pathname } = Astro.props;
+const en = path.startsWith('/en/');
+const paired = path === '/' || path === '/en/';
 const canonical = new URL(path.replace(/\/?$/, '/'), siteOrigin).toString();
 const live = publicSite(Astro.url);
 const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
@@ -10,13 +12,13 @@ const structured = {
   '@context': 'https://schema.org',
   '@type': path === '/' ? 'WebSite' : 'WebPage',
   name: path === '/' ? 'Gartenpflege Abo Zürich' : title,
-  inLanguage: 'de-CH',
+  inLanguage: en ? 'en-CH' : 'de-CH',
   description,
   url: canonical
 };
 ---
 <!doctype html>
-<html lang="de-CH">
+<html lang={en ? "en-CH" : "de-CH"}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,11 +26,12 @@ const structured = {
   <meta name="description" content={description} />
   <meta name="robots" content={live ? 'index,follow,max-image-preview:large' : 'noindex,nofollow,noarchive'} />
   <link rel="canonical" href={canonical} />
+  {paired && <><link rel="alternate" hreflang="de-CH" href={siteOrigin + "/"} /><link rel="alternate" hreflang="en-CH" href={siteOrigin + "/en/"} /><link rel="alternate" hreflang="x-default" href={siteOrigin + "/"} /></>}
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:type" content="website" />
-  <meta property="og:locale" content="de_CH" />
+  <meta property="og:locale" content={en ? "en_CH" : "de_CH"} />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   {live && <script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g, '\\u003c')} />}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -41,11 +44,11 @@ const structured = {
     section{padding:78px 0}.hero{background:linear-gradient(110deg,#f4f4e9,#e4ebdc);overflow:hidden}.hero .shell{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:50px}.hero-copy{padding:30px 0}.hero-art{min-height:465px;border-radius:180px 180px 10px 10px;overflow:hidden;background:#89a276 url('/garden-hero.svg') center/cover;box-shadow:22px 22px 0 #d3dfca}.hero-art img{width:100%;height:100%;object-fit:cover}.fine{font-size:.89rem;color:var(--muted)}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}.panel{background:var(--paper);border:1px solid var(--line);padding:27px;border-radius:12px}.panel p:last-child{margin-bottom:0}.tag{display:inline-block;border:1px solid #c9d4bf;border-radius:99px;padding:4px 11px;font-size:.78rem;color:#28513c;background:#f2f5eb;margin-bottom:16px}.wash{background:#e8eee4}.dark{background:var(--forest);color:#eef5ed}.dark h2,.dark h3{color:#fff}.dark .lede,.dark .fine{color:#e3eee7}.section-head{max-width:760px;margin-bottom:33px}.steps{counter-reset:steps}.step{position:relative;padding-left:50px}.step::before{counter-increment:steps;content:counter(steps);position:absolute;top:0;left:0;background:#dae6d5;color:var(--forest);height:34px;width:34px;border-radius:50%;display:grid;place-items:center;font-weight:800}details{padding:20px 0;border-bottom:1px solid #cbd7c9}summary{font-weight:700;cursor:pointer;color:var(--forest);font-size:1.06rem}details p{padding-top:14px}ul{padding-left:22px}li{margin:5px 0}.page-hero{padding:72px 0 42px;background:#eaf0e6}.page-hero h1{max-width:870px;font-size:clamp(2.4rem,5vw,4rem)}.text-width{max-width:760px}footer{padding:45px 0;background:#102f24;color:#f3f5eb}footer .shell{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}footer a{color:#f4f6ec}footer .footlinks{display:flex;gap:16px;flex-wrap:wrap}
     .form{max-width:790px;background:var(--paper);border-radius:12px;padding:clamp(20px,5vw,40px);border:1px solid var(--line)}.field{margin-bottom:23px}label,legend{display:block;font-weight:650;margin-bottom:7px}fieldset{border:0;padding:0;margin:0 0 24px}fieldset label{font-weight:400}input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;padding:12px 13px;border:1px solid #9dae9d;background:white;border-radius:7px;font:inherit;min-height:48px;color:var(--ink)}textarea{min-height:104px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--forest)}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.choice{display:flex;align-items:start;gap:10px;background:#f4f6f0;padding:10px;border-radius:6px}.error{color:#8d2520}.status{border-radius:8px;background:#f0f3e9;padding:13px 17px}.hidden-field{position:absolute;left:-9999px}.is-hidden{display:none}small{color:var(--muted)}
     @media(max-width:800px){.topbar{align-items:flex-start;flex-direction:column;padding:19px 0}.topbar nav{gap:11px 17px}.hero .shell{grid-template-columns:1fr}.hero-art{min-height:275px;max-height:330px;box-shadow:none;border-radius:140px 140px 8px 8px}.grid3,.grid2{grid-template-columns:1fr}.choices{grid-template-columns:1fr}section{padding:54px 0}.hero .shell{gap:15px}.hero-copy{padding-top:13px}.page-hero{padding:55px 0 28px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-   .brand{display:flex;align-items:center;gap:10px;font-family:system-ui,sans-serif;font-size:1.1rem;letter-spacing:-.03em}.brand small{letter-spacing:0;text-transform:none;font-size:.8rem;font-weight:500}h1,h2{font-family:system-ui,sans-serif;font-weight:650;letter-spacing:-.045em}h1{font-size:clamp(2.25rem,5vw,3.8rem)}h2{font-size:clamp(1.6rem,3vw,2.3rem)}section{padding:56px 0}.button{border-radius:5px}.panel{border-radius:6px}.topbar{min-height:72px} @media(max-width:800px){section{padding:38px 0}.topbar{gap:12px}.topbar nav{width:100%;justify-content:space-between;gap:8px}.topbar nav a{font-size:.85rem}.topbar nav .nav-cta{padding:9px 10px}} </style>
+   .brand{display:flex;align-items:center;gap:10px;font-family:system-ui,sans-serif;font-size:1.1rem;letter-spacing:-.03em}.brand small{letter-spacing:0;text-transform:none;font-size:.8rem;font-weight:500}h1,h2{font-family:system-ui,sans-serif;font-weight:650;letter-spacing:-.045em}h1{font-size:clamp(2.25rem,5vw,3.8rem)}h2{font-size:clamp(1.6rem,3vw,2.3rem)}section{padding:56px 0}.button{border-radius:5px}.panel{border-radius:6px}.topbar{min-height:72px} @media(max-width:800px){section{padding:38px 0}.topbar{gap:12px}.topbar nav{width:100%;justify-content:space-between;gap:8px}.topbar nav a{font-size:.85rem}.topbar nav .nav-cta{padding:9px 10px}} .lang-switch{border:1px solid var(--line);padding:6px 10px;border-radius:5px}.form{margin-inline:auto;width:100%}.fine{line-height:1.5}footer .fine{color:#dce8df} @media(max-width:800px){.topbar nav{justify-content:flex-start;gap:12px}.topbar nav .nav-cta{margin-left:auto}} </style>
 </head>
 <body>
-  <a class="skip" href="#content">Zum Inhalt springen</a>
-  <header><div class="shell topbar"><a class="brand" href="/" aria-label="Gartenpflege Abo Zürich, Startseite"><img src="/favicon.svg" width="36" height="36" alt="" /><span>Gartenpflege Zürich<small>Im Jahresabo</small></span></a><nav aria-label="Hauptnavigation"><a href="/leistungen/">Leistungen</a><a href="/kosten/">Kosten</a><a class="nav-cta" href="/offerte/">Offerte anfragen</a></nav></div></header>
+  <a class="skip" href="#content">{en ? "Skip to content" : "Zum Inhalt springen"}</a>
+  <header><div class="shell topbar"><a class="brand" href={en ? "/en/" : "/"} aria-label="Gartenpflege Abo Zürich, Startseite"><img src="/favicon.svg" width="36" height="36" alt="" /><span>{en ? "Garden care Zurich" : "Gartenpflege Zürich"}<small>{en ? "Regular maintenance" : "Im Jahresabo"}</small></span></a><nav aria-label="Hauptnavigation"><a href={en ? "/en/#services" : "/leistungen/"}>{en ? "Services" : "Leistungen"}</a><a href={en ? "/en/#costs" : "/kosten/"}>{en ? "Costs" : "Kosten"}</a><a class="nav-cta" href={en ? "/en/#offerte" : "/offerte/"}>{en ? "Request a quote" : "Offerte anfragen"}</a><a class="lang-switch" href={en ? "/" : "/en/"} lang={en ? "de" : "en"}>{en ? "DE" : "EN"}</a></nav></div></header>
   {!live && <div class="notice"><div class="shell"><strong>Testumgebung:</strong> Diese Version ist nicht für öffentliche Anfragen bestimmt.</div></div>}
   <main id="content"><slot /></main>
   <footer><div class="shell"><div><strong>Gartenpflege Abo Zürich</strong><p class="fine">Informationen zur regelmässigen Pflege von Privatgärten. Unabhängiges Anfrageprojekt, kein eigener Gartenbaubetrieb.</p></div><div class="footlinks"><a href="/leistungen/">Leistungen</a><a href="/kosten/">Kosten</a><a href="/offerte/">Anfrage</a><a href="/datenschutz/">Datenschutz</a><a href="/impressum/">Impressum</a>{analyticsEnabled && <button type="button" class="button" data-analytics-settings>Statistik-Einstellungen</button>}</div></div></footer>
