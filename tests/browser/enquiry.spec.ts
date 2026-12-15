@@ -35,10 +35,10 @@ test('confirmed storage displays reference and emits one event (mocked)', async 
       sessionStorage.setItem(detail, String(Number(sessionStorage.getItem(detail) || 0) + 1));
     });
   });
-  await page.route('**/api/enquiry/', async (route) => {
+  await page.route('https://script.google.com/macros/s/**/exec', async (route) => {
     // Briefly keep the request pending to observe the loading state.
     await new Promise((resolve) => setTimeout(resolve, 250));
-    await route.fulfill({ status: 201, json: { ok: true, reference: 'test-only-123', duplicate: false } });
+    await route.fulfill({ headers: { 'access-control-allow-origin': '*' }, status: 201, json: { ok: true, reference: 'test-only-123', duplicate: false } });
   });
   await openFormFixture(page);
   await complete(page);
@@ -48,7 +48,7 @@ test('confirmed storage displays reference and emits one event (mocked)', async 
   expect(await page.evaluate(() => sessionStorage.getItem('generate_lead'))).toBe('1');
 });
 test('storage not confirmed if upstream response is malformed (mocked)', async ({ page }) => {
-  await page.route('**/api/enquiry/', route => route.fulfill({ status: 200, json: { reference: 'never-render-this' } }));
+  await page.route('https://script.google.com/macros/s/**/exec', route => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, status: 200, json: { reference: 'never-render-this' } }));
   await openFormFixture(page);
   await complete(page);
   await button(page).click();
@@ -60,7 +60,7 @@ test('duplicate response displays reference without new lead event (mocked)', as
       if ((event as CustomEvent<string>).detail === 'generate_lead') sessionStorage.setItem('lead', '1');
     });
   });
-  await page.route('**/api/enquiry/', route => route.fulfill({ status: 200, json: { ok: true, duplicate: true, reference: 'test-duplicate' } }));
+  await page.route('https://script.google.com/macros/s/**/exec', route => route.fulfill({ headers: { 'access-control-allow-origin': '*' }, status: 200, json: { ok: true, duplicate: true, reference: 'test-duplicate' } }));
   await openFormFixture(page);
   await complete(page);
   await button(page).click();
