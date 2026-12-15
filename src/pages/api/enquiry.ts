@@ -10,7 +10,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return respond(503, { message: 'Anfragefunktion noch nicht freigeschaltet.' });
   }
   const env = process.env;
-  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN || !env.OPERATOR_NAME || !env.OPERATOR_EMAIL || !env.OPERATOR_ADDRESS) {
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN || !env.OPERATOR_NAME || !env.OPERATOR_EMAIL || !env.OPERATOR_ADDRESS || !env.RATE_LIMIT_SECRET) {
     return respond(503, { message: 'Anfrageannahme nicht eingerichtet.' });
   }
   const redis = new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN });
@@ -21,7 +21,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const form = await request.formData();
     // Compute throttle key without logging or persisting the raw IP.
     const clientIp = clientAddress || 'unknown';
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clientIp + ':gartenpflege-rate-v1'));
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.RATE_LIMIT_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(clientIp));
     const fingerprint = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2,'0')).join('');
     const rateKey = `garden:rate:${fingerprint}`;
     const count = await redis.incr(rateKey);

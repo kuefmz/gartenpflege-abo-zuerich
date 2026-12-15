@@ -43,3 +43,9 @@ The production build uses the Astro Node server adapter and requires Node 20.19+
 ## Organic search content research, 15 December 2026
 
 Reviewed topical search results for `Gartenpflege Abo Zürich`, `Gartenunterhalt Jahresabo Zürich Preise`, `Gartenpflege Abo Küsnacht Meilen`. Sample competitors: [Kourosh Services](https://kouroshservices.ch/gartenunterhalt-zuerich/), [Gartenwerk Hennig](https://www.gartenwerk-hennig.ch/gartenpflege-zuerich), [Werthmüller Gartenbau Küsnacht](https://wmgb.ch/gartenbau-kuesnacht/), [Offrendo 2026 cost guide](https://offrendo.ch/de/ratgeber/gartenunterhalt-kosten), [Eric Kilcher](https://meingarten-abo.ch/). Pattern: many broad garden-service and Zurich-area service pages; cost articles give loose price ranges. Opportunity: practical **private-garden** season-by-season example, clear inclusions/exclusions, data needed for an actual quote and a candid distinction between referral and direct operation. Results are not a search-volume estimate. No municipality landing pages or invented local coverage.
+
+## Browser tests
+
+`npm run test:browser` exercises mobile Chromium required-field validation, mocked submission success/failure, and real endpoint rejection when unconfigured. The mocks do not establish actual storage or email delivery; a real staging integration test remains required prior to launch.
+
+Set `RATE_LIMIT_SECRET` to a securely generated independent secret before enabling submissions. The server uses this as the HMAC key for the abuse-throttling fingerprint.
