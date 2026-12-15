@@ -1,0 +1,13 @@
+---
+export const prerender = true;
+import Base from '../../../layouts/Base.astro';
+import { articles } from '../../../lib/articles';
+export function getStaticPaths(){return articles.map(a=>({params:{slug:a[0]},props:{a}}));}
+const {a}=Astro.props;
+const en=Astro.url.pathname.startsWith('/en/');
+const base=en?'/en/blog/':'/blog/';
+const url=new URL(a[5]);url.searchParams.set('utm_source','gartenpflege-abo-zuerich.ch');url.searchParams.set('utm_medium','referral');url.searchParams.set('utm_campaign','garden_guides');url.searchParams.set('utm_content',a[0]);
+---
+<Base title={a[en?2:1]+' | '+(en?'Garden care Zurich':'Gartenpflege Zürich')} description={a[en?4:3].split('. ')[0]+'.'} path={base+a[0]+'/'}>
+<section class="page-hero"><div class="shell text-width"><a href={base}>{en?'All guides':'Alle Ratgeber'}</a><h1>{a[en?2:1]}</h1></div></section><section><article class="shell text-width"><p>{a[en?4:3]}</p><h2>{en?'Plan your maintenance':'Gartenpflege planen'}</h2><p>{en?'Note the size of your garden, access, preferred frequency and tasks before requesting a quote. Ask which services are included and whether green waste removal is separate.':'Notieren Sie Gartengrösse, Zugang, gewünschte Häufigkeit und Arbeiten vor der Offertanfrage. Klären Sie, welche Leistungen enthalten sind und ob die Grüngutabfuhr separat verrechnet wird.'}</p><h2>{en?'Further reading':'Weiterführende Informationen'}</h2><p><a href={url.href} rel="noopener noreferrer">{a[6]}</a></p><a class="button" href={en?'/en/#offerte':'/#offerte'}>{en?'Request a quote':'Offerte anfragen'}</a><h2 style="margin-top:32px">{en?'Related guides':'Weitere Ratgeber'}</h2>{articles.filter(x=>x[0]!==a[0]).slice(0,3).map(x=><p><a href={base+x[0]+'/'}>{x[en?2:1]}</a></p>)}</article></section>
+</Base>
