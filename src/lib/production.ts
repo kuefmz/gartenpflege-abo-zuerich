@@ -1,5 +1,5 @@
 export const siteOrigin = 'https://gartenpflege-abo-zuerich.ch';
-export const publicPaths = ['/', '/leistungen/', '/kosten/', '/offerte/', '/datenschutz/', '/impressum/', '/gartenpflege-kalender/', '/gartenunterhalt-kosten/', '/rasenpflege/'];
+export const publicPaths = ['/', '/leistungen/', '/kosten/', '/offerte/', '/datenschutz/', '/impressum/', '/gartenpflege-kalender/', '/gartenunterhalt-kosten/', '/rasenpflege/', '/en/'];
 
 // Fill only with operator-confirmed information, and leave launchApproved false
 // until the production-path storage and notification checks pass.
