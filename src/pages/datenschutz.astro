@@ -1,8 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
-const name = import.meta.env.OPERATOR_NAME;
-const email = import.meta.env.OPERATOR_EMAIL;
+import { analyticsMeasurementId, productionReady, release } from '../lib/production';
+const { name, email, retention } = release.operator;
+const live = productionReady(Astro.url);
+const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
 ---
-<Base title="Datenschutz | Gartenpflege Abo Zürich" description="Informationen zum Datenschutz, zur geplanten Anfragebearbeitung und zum Vorschau-Status von Gartenpflege Abo Zürich." path="/datenschutz/">
-<section class="page-hero"><div class="shell"><h1>Datenschutz</h1></div></section><section><div class="shell text-width"><h2>Aktueller Stand: Vorschau</h2><p>Die Anfrageübermittlung ist deaktiviert. Es werden über diese Website derzeit keine Gartenpflege-Anfragen angenommen oder an Dritte weitergegeben. Die technischen Hosting-Dienste können notwendige Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, aufgerufene Seite) zur Bereitstellung und Sicherheit verarbeiten; Details müssen vor Veröffentlichung anhand des tatsächlich eingesetzten Hostings ergänzt werden.</p><h2>Verantwortliche Stelle</h2>{name && email ? <p>{name}, <a href={`mailto:${email}`}>{email}</a>. Die vollständige Postanschrift steht im <a href="/impressum/">Impressum</a>.</p> : <p class="status">Betreiber- und Kontaktdaten werden vor öffentlicher Freischaltung ergänzt. Eine produktive Datenbearbeitung über das Formular ist bis dahin nicht erlaubt.</p>}<h2>Geplante Anfragedaten</h2><p>Nach Freischaltung sollen nur die von Ihnen eingegebenen Angaben zu Garten, gewünschter Pflege, Name und Kontaktweg zur Bearbeitung Ihrer Anfrage verwendet und in einem privaten Speicher abgelegt werden. Die abschliessende Datenschutzerklärung muss Speicheranbieter, Speicherort, Zugriffsberechtigte, Löschfrist und gegebenenfalls Empfänger transparent nennen.</p><h2>Keine automatische Vermittlung</h2><p>Eine Weitergabe an einen Gartenpflegebetrieb ist aktuell technisch nicht eingerichtet. Eine spätere Weitergabe setzt die Angabe des konkreten Empfängers und Ihre separate ausdrückliche Zustimmung voraus. Analysetools dürfen keine Namen oder Kontaktdaten aus Formularen erhalten.</p><h2>Ihre Rechte</h2><p>Nach dem schweizerischen Datenschutzgesetz können Sie insbesondere Auskunft über die Bearbeitung Ihrer Personendaten verlangen. Eine erreichbare Kontaktstelle wird vor dem öffentlichen Start veröffentlicht.</p><p class="fine">Orientierung: <a href="https://www.edoeb.admin.ch/de/informationspflicht" rel="noopener noreferrer">EDÖB – Informationspflicht</a> und <a href="https://www.edoeb.admin.ch/de/datenschutzerklaerungen-im-internet" rel="noopener noreferrer">Datenschutzerklärungen im Internet</a>. Dieser Vorschautext ist keine abschliessende produktive Datenschutzerklärung.</p></div></section>
+<Base title="Datenschutz | Gartenpflege Abo Zürich" description="Informationen zur Bearbeitung von Offertanfragen, zum Hosting und zu Ihren Datenschutz-Einstellungen." path="/datenschutz/">
+  <section class="page-hero"><div class="shell"><h1>Datenschutz</h1></div></section>
+  <section><div class="shell text-width">
+    <h2>Verantwortliche Stelle</h2>
+    {live ? <p>{name}, <a href={`mailto:${email}`}>{email}</a>. Die Postanschrift steht im <a href="/impressum/">Impressum</a>.</p> : <p class="status">Diese Vorschau nimmt keine Anfragen entgegen. Die Betreiberangaben werden vor der Freischaltung ergänzt.</p>}
+    <h2>Technischer Betrieb</h2>
+    <p>Die Website wird über Vercel bereitgestellt. Dabei können technische Verbindungsdaten wie IP-Adresse, aufgerufene Seite und Zeitpunkt des Abrufs verarbeitet werden, um die Website auszuliefern, Störungen zu beheben und Missbrauch zu verhindern.</p>
+    {live && <>
+      <h2>Offertanfragen</h2>
+      <p>Zur Bearbeitung Ihrer Anfrage verwenden wir Ihre Angaben zur Pflege, zu Gartenfläche und Ort, Ihren Namen und Ihre Kontaktdaten, gegebenenfalls Ihre Bemerkungen sowie die Information, dass Sie die Datenschutzhinweise gelesen haben. Eine genaue Adresse und Fotos sind hier nicht erforderlich. Wir speichern die Angaben mit einer Referenz, dem Eingangsdatum und dem Bearbeitungsstatus. Wir nutzen Ihren gewählten Kontaktweg für die Rückmeldung zur Anfrage.</p>
+      <p>Das Website-Formular gibt die Angaben serverseitig an Google Apps Script zur Validierung und Speicherung in einer privaten Google-Tabelle weiter. Google versendet ausserdem eine interne E-Mail-Benachrichtigung mit der Referenz und einer Zusammenfassung. Nur Personen mit Berechtigung erhalten Zugriff auf die Tabelle. Gartenpflegebetriebe erhalten die Angaben nicht automatisch; eine spätere Weitergabe setzt die Benennung des Empfängers und eine separate Zustimmung voraus.</p>
+      <p><strong>Aufbewahrung:</strong> {retention}</p>
+    </>}
+    <h2 id="statistik">Statistik</h2>
+    {analyticsEnabled ? <>
+      <p>Google Analytics 4 wird erst nach Ihrer freiwilligen Zustimmung geladen. Damit messen wir Seitenaufrufe und Interaktionen wie Klicks zur Offertseite, Beginn und bestätigte Übermittlung einer Anfrage sowie Fehlerereignisse. Das Tool verwendet Cookies und verarbeitet unter anderem technische Browser- und Nutzungsdaten sowie Cookie-Kennungen. Wir übermitteln keine Namen, E-Mail-Adressen, Telefonnummern, Freitexte oder Anfragereferenzen an Google Analytics.</p>
+      <p>Ihre Wahl wird im Browser gespeichert. Sie können diese jederzeit für die Zukunft ändern. Das Offertformular funktioniert auch ohne Statistik.</p>
+      <p><button class="button secondary" type="button" data-analytics-settings>Statistik-Einstellungen</button></p>
+    </> : <p>Auf dieser Website ist derzeit keine Reichweitenmessung mit Google Analytics aktiv.</p>}
+    <h2>Bearbeitung im Ausland</h2>
+    <p>Die genannten Dienste können Daten auch ausserhalb der Schweiz verarbeiten. Weitere Informationen zu den Diensten finden Sie in den Datenschutzhinweisen von <a href="https://vercel.com/legal/privacy-policy">Vercel</a> und <a href="https://policies.google.com/privacy?hl=de-CH">Google</a>.</p>
+    <h2>Ihre Rechte</h2>
+    <p>Sie können sich für Auskunft, Berichtigung oder Löschung Ihrer Daten oder für Fragen zur Bearbeitung an die verantwortliche Stelle wenden. Die Kontaktangaben stehen im <a href="/impressum/">Impressum</a>.</p>
+  </div></section>
 </Base>

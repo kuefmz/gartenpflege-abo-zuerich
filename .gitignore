@@ -6,3 +6,7 @@ dist/
 !.env.example
 .vercel/
 .DS_Store
+
+# Playwright local output
+test-results/
+playwright-report/

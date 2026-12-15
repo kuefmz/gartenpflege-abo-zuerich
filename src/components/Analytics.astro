@@ -1,0 +1,19 @@
+---
+import { analyticsMeasurementId } from '../lib/production';
+const id = analyticsMeasurementId(Astro.url);
+---
+{id && <div hidden id="analytics-preferences" data-id={id} data-nosnippet>
+  <p>Mit Ihrer Zustimmung messen wir die Nutzung dieser Website mit Google Analytics. Die Anfragefunktion funktioniert auch ohne Statistik. <a href="/datenschutz/#statistik">Mehr zum Datenschutz</a></p>
+  <div class="analytics-actions">
+    <button class="button" type="button" data-analytics-accept>Statistik erlauben</button>
+    <button class="button secondary" type="button" data-analytics-reject>Nur notwendige Einstellungen</button>
+  </div>
+</div>}
+<style>
+  #analytics-preferences { position: fixed; bottom: 1rem; right: 1rem; z-index: 50; width: min(32rem,calc(100% - 2rem)); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; box-shadow: 0 2px 18px #0002; }
+  .analytics-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+</style>
+<script>
+  import { enableAnalytics } from '../lib/analytics-client';
+  enableAnalytics();
+</script>

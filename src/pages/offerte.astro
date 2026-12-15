@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-const formEnabled = import.meta.env.ENABLE_ENQUIRIES === 'true' && import.meta.env.PUBLIC_LAUNCH_READY === 'true';
+import { productionReady } from '../lib/production';
+const formEnabled = productionReady(Astro.url);
 ---
 <Base title="Unverbindliche Offerte für Gartenpflege anfragen | Zürich" description="Gartenpflege im Jahresabo für Privatgärten Zürich: Welche Informationen für eine unverbindliche Offertanfrage wichtig sind. Einfaches Formular ohne Foto- oder Adresspflicht." path="/offerte/">
 <section class="page-hero"><div class="shell"><span class="eyebrow">Ihr Garten, Ihr Pflegebedarf</span><h1>Unverbindliche Offerte anfragen</h1><p class="lede">Für ein Gartenpflege Jahresabo sind einige Eckdaten hilfreich. Eine genaue Strassenadresse und Fotos sind vorerst nicht erforderlich.</p></div></section>
 <section><div class="shell"><div class="form">{!formEnabled && <div class="status" role="status" style="margin-bottom:25px"><strong>Anfragefunktion noch nicht freigeschaltet.</strong><p style="margin:8px 0 0">Dies ist eine Vorschau eines unabhängigen Vermittlungsprojekts. Noch kein bestätigter Gartenpflegebetrieb. Ihre Angaben werden hier weder gespeichert noch versendet. Die Anfrage wird erst nach Prüfung der Betreiber- und Datenschutzinformationen aktiviert.</p></div>}
-<form id="enquiry" action="/api/enquiry" method="post" novalidate data-enabled={String(formEnabled)}>
-<div class="grid2"><div class="field"><label for="postcode">Postleitzahl *</label><input id="postcode" name="postcode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{4}" minlength="4" maxlength="4" required placeholder="z. B. 8003" disabled={!formEnabled}/></div><div class="field"><label for="municipality">Gemeinde *</label><input id="municipality" name="municipality" autocomplete="address-level2" maxlength="80" required placeholder="z. B. Zürich" disabled={!formEnabled}/></div></div>
+<form id="enquiry" action="/api/enquiry/" method="post" novalidate data-enabled={String(formEnabled)}>
+<div class="grid2"><div class="field"><label for="postcode">Postleitzahl *</label><input id="postcode" name="postcode" inputmode="numeric" autocomplete="postal-code" pattern="[1-9][0-9]{3}" minlength="4" maxlength="4" required placeholder="z. B. 8003" disabled={!formEnabled}/></div><div class="field"><label for="municipality">Gemeinde *</label><input id="municipality" name="municipality" autocomplete="address-level2" maxlength="80" required placeholder="z. B. Zürich" disabled={!formEnabled}/></div></div>
 <div class="field"><label for="gardenSize">Ungefähre Gartenfläche *</label><select id="gardenSize" name="gardenSize" required disabled={!formEnabled}><option value="">Bitte auswählen</option><option value="under100">Unter 100 m²</option><option value="100-300">100–300 m²</option><option value="301-600">301–600 m²</option><option value="over600">Über 600 m²</option><option value="unknown">Noch nicht bekannt</option></select></div>
 <fieldset><legend>Gewünschte Arbeiten * (mindestens eine)</legend><div class="choices"><label class="choice"><input type="checkbox" name="tasks" value="lawn" disabled={!formEnabled}/> Rasenpflege</label><label class="choice"><input type="checkbox" name="tasks" value="hedges" disabled={!formEnabled}/> Hecken schneiden</label><label class="choice"><input type="checkbox" name="tasks" value="weeding" disabled={!formEnabled}/> Beete / Unkraut</label><label class="choice"><input type="checkbox" name="tasks" value="pruning" disabled={!formEnabled}/> Stauden / Sträucher</label><label class="choice"><input type="checkbox" name="tasks" value="leaves" disabled={!formEnabled}/> Laub / Herbstpflege</label><label class="choice"><input type="checkbox" name="tasks" value="other" disabled={!formEnabled}/> Weitere Pflege</label></div></fieldset>
 <div class="field"><label for="frequency">Gewünschte Häufigkeit *</label><select name="frequency" id="frequency" required disabled={!formEnabled}><option value="">Bitte auswählen</option><option value="weekly">Wöchentlich in der Saison</option><option value="biweekly">Alle zwei Wochen in der Saison</option><option value="monthly">Monatlich</option><option value="seasonal">Mehrmals pro Jahr</option><option value="unsure">Ich brauche Beratung</option></select></div>
@@ -16,29 +17,86 @@ const formEnabled = import.meta.env.ENABLE_ENQUIRIES === 'true' && import.meta.e
 <div class="field"><label class="choice"><input type="checkbox" name="privacyAccepted" value="yes" required disabled={!formEnabled}/><span>Ich habe die <a href="/datenschutz/">Datenschutzhinweise</a> gelesen und möchte, dass meine Angaben zur Bearbeitung meiner Anfrage gespeichert werden. *</span></label></div>
 <div class="hidden-field" aria-hidden="true"><label for="website">Website (leer lassen)</label><input id="website" name="website" tabindex="-1" autocomplete="off" disabled={!formEnabled}/></div>
 <button class="button" type="submit" disabled={!formEnabled}>Unverbindliche Offerte anfragen</button><p id="form-status" class="status is-hidden" role="status" aria-live="polite" style="margin-top:16px"></p><p class="fine" style="margin-top:15px">Keine automatische Weitergabe an Dritte. Vor einer späteren Partnervermittlung wird der Empfänger benannt und eine gesonderte Einwilligung eingeholt.</p>
-</form></div><div class="text-width" style="margin-top:34px"><h2>Was passiert nach dem Absenden?</h2><p>Nach Freischaltung bestätigt das System nur erfolgreich gespeicherte Anfragen. Eine zuständige Person kann Ihre Angaben prüfen und bei Rückfragen über Ihren bevorzugten Kontaktweg reagieren. Eine Offerte oder ein Termin ist damit nicht zugesichert. Ohne Ihre gesonderte Zustimmung werden die Angaben nicht an einen Gartenpflegebetrieb weitergeleitet.</p></div></div></section>
+</form></div><div class="text-width" style="margin-top:34px"><h2>Was passiert nach dem Absenden?</h2><p>{formEnabled ? 'Das System bestätigt nur erfolgreich gespeicherte Anfragen.' : 'Nach Freischaltung bestätigt das System nur erfolgreich gespeicherte Anfragen.'} Eine zuständige Person kann Ihre Angaben prüfen und bei Rückfragen über Ihren bevorzugten Kontaktweg reagieren. Eine Offerte oder ein Termin ist damit nicht zugesichert. Ohne Ihre gesonderte Zustimmung werden die Angaben nicht an einen Gartenpflegebetrieb weitergeleitet.</p></div></div></section>
 <script>
   const form = document.querySelector<HTMLFormElement>('#enquiry');
   if (form?.dataset.enabled === 'true') {
     const status = document.querySelector<HTMLElement>('#form-status');
     const method = document.querySelector<HTMLSelectElement>('#contactMethod');
     const contact = document.querySelector<HTMLInputElement>('#contact');
-    method?.addEventListener('change', () => { if(contact){ contact.type = method.value === 'email' ? 'email' : 'tel'; contact.autocomplete = method.value === 'email' ? 'email' : 'tel'; }});
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const idleLabel = button?.textContent || 'Unverbindliche Offerte anfragen';
+    const failure = 'Der Eingang Ihrer Anfrage konnte nicht bestätigt werden. Bitte versuchen Sie es später erneut.';
+    let pending = false;
+    let started = false;
+    const track = (name: 'generate_lead' | 'form_start' | 'form_error') =>
+      document.dispatchEvent(new CustomEvent('garden:analytics', { detail: name }));
+    const show = (message: string) => {
+      if (!status) return;
+      status.classList.remove('is-hidden');
+      status.textContent = message;
+    };
+    const syncContact = () => {
+      if (!contact || !method) return;
+      contact.type = method.value === 'email' ? 'email' : method.value === 'phone' ? 'tel' : 'text';
+      contact.autocomplete = method.value === 'email' ? 'email' : method.value === 'phone' ? 'tel' : 'on';
+    };
+    method?.addEventListener('change', syncContact);
+    form.addEventListener('input', (event) => {
+      if (!started && event.isTrusted && (event.target as HTMLElement | null)?.id !== 'website') {
+        started = true;
+        track('form_start');
+      }
+    });
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
-      if (!form.querySelector('input[name="tasks"]:checked')) { if(status){status.classList.remove('is-hidden');status.textContent='Bitte wählen Sie mindestens eine gewünschte Arbeit aus.';} return; }
-      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-      if(button) button.disabled = true;
-      if(status) {status.classList.remove('is-hidden'); status.textContent='Anfrage wird sicher übermittelt …';}
+      if (pending) return;
+      if (!form.reportValidity()) {
+        show('Bitte überprüfen Sie die markierten Angaben.');
+        track('form_error');
+        return;
+      }
+      if (!form.querySelector('input[name="tasks"]:checked')) {
+        show('Bitte wählen Sie mindestens eine gewünschte Arbeit aus.');
+        form.querySelector<HTMLInputElement>('input[name="tasks"]')?.focus();
+        track('form_error');
+        return;
+      }
+      pending = true;
+      if (button) { button.disabled = true; button.textContent = 'Wird gesendet …'; }
+      show('Anfrage wird übermittelt …');
       try {
-        const response = await fetch(form.action, { method:'POST', body:new FormData(form), headers: { Accept:'application/json' }, credentials:'same-origin' });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result?.message || 'Übermittlung fehlgeschlagen.');
-        if (status) {status.textContent='Ihre Anfrage wurde gespeichert. Vielen Dank. Referenz: '+result.reference;}
+        const response = await fetch(form.action, {
+          method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
+          credentials: 'same-origin', signal: AbortSignal.timeout(16000)
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || result?.ok !== true || typeof result.reference !== 'string' ||
+            !/^[A-Za-z0-9][A-Za-z0-9_-]{5,79}$/.test(result.reference)) {
+          const errors: Record<number, string> = {
+            403: 'Bitte senden Sie Ihre Anfrage direkt über dieses Formular.',
+            409: 'Eine gleichlautende Anfrage wurde bereits übermittelt.',
+            413: 'Das Formular ist zu gross. Bitte kürzen Sie die Bemerkungen.',
+            422: 'Bitte überprüfen Sie Ihre Angaben, insbesondere PLZ und Kontaktdaten.',
+            429: 'Zu viele Anfragen. Bitte versuchen Sie es später erneut.'
+          };
+          show(errors[response.status] || failure);
+          track('form_error');
+          return;
+        }
+        show((result.duplicate === true ? 'Diese Anfrage wurde bereits gespeichert. Referenz: ' :
+          'Ihre Anfrage wurde gespeichert. Vielen Dank. Referenz: ') + result.reference);
+        if (result.duplicate !== true) track('generate_lead');
         form.reset();
-      } catch { if (status) status.textContent='Die Anfrage konnte nicht bestätigt werden. Bitte versuchen Sie es später erneut.'; }
-      finally {if(button) button.disabled = false;}
+        syncContact();
+        started = false;
+      } catch {
+        show(failure);
+        track('form_error');
+      } finally {
+        pending = false;
+        if (button) { button.disabled = false; button.textContent = idleLabel; }
+      }
     });
   }
 </script>

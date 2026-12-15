@@ -1,0 +1,33 @@
+export const siteOrigin = 'https://gartenpflege-abo-zuerich.ch';
+export const publicPaths = ['/', '/leistungen/', '/kosten/', '/offerte/', '/datenschutz/', '/impressum/'];
+
+// Fill only with operator-confirmed information, and leave launchApproved false
+// until the production-path storage and notification checks pass.
+export const release = {
+  launchApproved: false as boolean,
+  operator: { name: '', address: '', email: '', retention: '' },
+  appsScriptUrl: '',
+  analyticsId: ''
+};
+
+export function appsScriptEndpoint(value: string): URL | null {
+  try {
+    const url = new URL(value);
+    return url.origin === 'https://script.google.com' && !url.username && !url.password &&
+      /^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname) && !url.search && !url.hash ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+export function productionReady(url: URL) {
+  const { name, address, email, retention } = release.operator;
+  return url.origin === siteOrigin && release.launchApproved && Boolean(
+    name.trim() && address.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    retention.trim() && appsScriptEndpoint(release.appsScriptUrl)
+  );
+}
+
+export function analyticsMeasurementId(url: URL) {
+  return productionReady(url) && /^G-[A-Z0-9]+$/.test(release.analyticsId) ? release.analyticsId : '';
+}
