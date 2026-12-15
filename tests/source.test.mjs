@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { productionReady } from '../src/lib/production.ts';
 import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-test('homepage exact SEO title and H1', () => {const s=read('src/pages/index.astro');assert.match(s,/Gartenpflege Abo Zürich \| Regelmässiger Gartenunterhalt/);assert.match(s,/Gartenpflege im Jahresabo für Privatgärten in Zürich/);});
+test('homepage exact SEO title and H1', () => {const s=read('src/pages/index.astro');assert.match(s,/Gartenpflege Abo Zürich \| Regelmässiger Gartenunterhalt/);assert.match(s,/Gartenpflege in Zürich\. Regelmässig und unkompliziert/);});
 test('no unverified locations and no fake structured data', () => {for (const f of ['src/pages/index.astro','src/pages/leistungen.astro','src/pages/kosten.astro']) {const s=read(f);assert.doesNotMatch(s,/Küsnacht|Zollikon|Meilen|LocalBusiness|AggregateRating/);}});
-test('preview stays gated without approved legal and storage configuration', () => {
+test('non-production enquiry requests stay gated', () => {
   assert.equal(productionReady(new URL('https://garden-preview.vercel.app/')), false);
   assert.match(read('src/pages/offerte.astro'), /productionReady\(Astro.url\)/);
   assert.match(read('src/pages/api/enquiry.ts'), /productionReady\(url\)/);
