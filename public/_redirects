@@ -1,0 +1,1 @@
+# Apply the www -> apex redirect at the hosting/CDN level; this file alone is not a Vercel redirect.

@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+const name = import.meta.env.OPERATOR_NAME;
+const address = import.meta.env.OPERATOR_ADDRESS;
+const email = import.meta.env.OPERATOR_EMAIL;
+---
+<Base title="Impressum | Gartenpflege Abo Zürich" description="Angaben zum Betreiber und rechtlicher Status von Gartenpflege Abo Zürich." path="/impressum/">
+<section class="page-hero"><div class="shell"><h1>Impressum</h1></div></section><section><div class="shell text-width">{name && address && email ? <><p><strong>Betreiber:</strong> {name}</p><p><strong>Postanschrift:</strong> {address}</p><p><strong>E-Mail:</strong> <a href={`mailto:${email}`}>{email}</a></p></> : <p class="status">Diese Vorschau ist noch nicht veröffentlicht. Verifizierte Angaben zu Betreiber, zustellfähiger Anschrift und Kontakt fehlen. Vor der Freischaltung werden diese hier eingetragen.</p>}<p>Dieses Projekt dient der Information über Gartenpflege-Abonnemente. Es handelt sich derzeit nicht um einen ausführenden Gartenbaubetrieb. Es bestehen keine bestätigten Kooperationspartner und es werden keine Anfragen weitergeleitet.</p></div></section>
+</Base>

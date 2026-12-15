@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "framework": "astro",
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.gartenpflege-abo-zuerich.ch" }], "destination": "https://gartenpflege-abo-zuerich.ch/:path*", "permanent": true }
+  ]
+}
