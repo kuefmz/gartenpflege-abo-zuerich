@@ -7,7 +7,7 @@ export const release = {
   launchApproved: false as boolean,
   operator: { name: '', address: '', email: '', retention: '' },
   appsScriptUrl: '',
-  analyticsId: 'G-EBSXNTRZ8P'
+  analyticsId: 'G-SL0ZSP1CKB'
 };
 
 export function appsScriptEndpoint(value: string): URL | null {
