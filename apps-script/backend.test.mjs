@@ -55,6 +55,7 @@ function harness() {
   assert.equal(sandbox.configureBackend().mailAuthorized, true);
   return {
     post:(data=sample,type='application/json')=>JSON.parse(sandbox.doPost({postData:{type,contents:JSON.stringify(data)}})),
+    postText:(contents)=>JSON.parse(sandbox.doPost({postData:{type:'text/plain;charset=UTF-8',contents}})),
     get:(query={})=>JSON.parse(sandbox.doGet(query)), retry:()=>sandbox.retrySelectedNotification(),
     rows, messages, properties, setFailMail:v=>{failMail=v;}, failFlush:()=>{failFlush=true;}
   };
@@ -126,4 +127,23 @@ test('uncertain write is not falsely reported; retry returns existing reference,
   const r=a.post();
   assert.equal(r.ok,true); assert.equal(r.duplicate,true); assert.equal(a.rows.length,2);
   assert.equal(a.rows[1][13],'Ausstehend'); a.retry(); assert.equal(a.rows[1][13],'Gesendet');
+});
+
+test('public simple POST accepts only the fixed demo marker and stores synthetic values unchanged', () => {
+  const a=harness();
+  for (const text of ['', '{}', JSON.stringify(sample), 'gartenpflege-poc-synthetic-v1\n']) {
+    assert.deepEqual(a.postText(text), {ok:false,code:'invalid'});
+  }
+  assert.equal(a.rows.length,1);
+  const result=a.postText('gartenpflege-poc-synthetic-v1');
+  assert.equal(result.ok,true);
+  assert.equal(result.mode,'poc');
+  assert.equal(a.rows[1][2],'POC TEST – keine Kundenanfrage');
+  assert.equal(a.rows[1][9],'poc-test@example.invalid');
+  assert.equal(a.messages.length,1);
+  const repeated=a.postText('gartenpflege-poc-synthetic-v1');
+  assert.deepEqual(repeated,{ok:true,reference:result.reference,duplicate:true,mode:'poc'});
+  assert.equal(a.rows.length,2);
+  assert.equal(a.messages.length,1);
+  assert.equal(a.post().mode,undefined);
 });

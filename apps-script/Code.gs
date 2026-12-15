@@ -45,12 +45,26 @@ function onOpen() {
 function doGet() { return json_({ok:true, service:'gartenpflege-api-v1'}); }
 
 function doPost(e) {
-  let data;
+  let data, poc = false;
   try {
     const post = e && e.postData;
-    if (!post || typeof post.contents !== 'string' || post.contents.length > 12000 ||
-        !/^application\/json(?:\s*;|$)/i.test(post.type || '')) return error_('invalid');
-    data = validate_(JSON.parse(post.contents));
+    if (!post || typeof post.contents !== 'string' || post.contents.length > 12000) return error_('invalid');
+    const type = post.type || '';
+    if (/^application\/json(?:\s*;|$)/i.test(type)) {
+      data = validate_(JSON.parse(post.contents));
+    } else if (/^text\/plain(?:\s*;|$)/i.test(type) && post.contents === 'gartenpflege-poc-synthetic-v1') {
+      // Public demo token, not authentication: accept no requester-provided fields.
+      // One stable payload uses the existing rate limit and deduplication.
+      poc = true;
+      data = validate_({
+        fullName: 'POC TEST – keine Kundenanfrage', postcode: '8003', municipality: 'Zürich',
+        gardenSize: '100-300', tasks: ['lawn'], frequency: 'monthly', contactMethod: 'email',
+        contact: 'poc-test@example.invalid', notes: 'Synthetischer Demo-Test ohne Personendaten.',
+        privacyAccepted: 'yes', website: ''
+      });
+    } else {
+      return error_('invalid');
+    }
     if (!data) return error_('invalid');
   } catch (_) {
     return error_('invalid');
@@ -64,7 +78,7 @@ function doPost(e) {
       try { deliver_(ctx, stored.reference, false); }
       catch (_) { console.warn('Gartenpflege: notification status requires inspection.'); }
     }
-    return json_(stored);
+    return json_(poc ? { ...stored, mode: 'poc' } : stored);
   } catch (_) {
     console.error('Gartenpflege: enquiry storage temporarily unavailable.');
     return error_('unavailable');

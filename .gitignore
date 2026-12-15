@@ -10,3 +10,5 @@ dist/
 # Playwright local output
 test-results/
 playwright-report/
+
+/dist-pages-poc/

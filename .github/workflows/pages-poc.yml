@@ -1,0 +1,45 @@
+name: Build and deploy Pages proof of concept
+
+on:
+  push:
+    branches: ['poc/github-pages']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-gartenpflege-poc
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --test apps-script/backend.test.mjs
+      - run: node scripts/build-pages-poc.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node poc/browser-test.mjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist-pages-poc
+
+  deploy:
+    if: ${{ vars.PAGES_POC_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment
