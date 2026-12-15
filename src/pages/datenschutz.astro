@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { analyticsMeasurementId, productionReady, release } from '../lib/production';
+const { name, retention } = release.operator;
+const live = productionReady(Astro.url);
+const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
+---
+<Base title="Datenschutz | Gartenpflege Abo Zürich" description="Informationen zur Bearbeitung von Offertanfragen, zum Hosting und zu Ihren Datenschutz-Einstellungen." path="/datenschutz/">
+  <section class="page-hero"><div class="shell"><h1>Datenschutz</h1></div></section>
+  <section><div class="shell text-width">
+    <h2>Verantwortliche Stelle</h2>
+    {live ? <p>{name}. Kontakt: <a href="/offerte/">Online-Formular</a>.</p> : <p class="status">Diese Vorschau nimmt keine Anfragen entgegen. Der Betreiber wird vor der Freischaltung bestätigt.</p>}
+    <h2>Technischer Betrieb</h2>
+    <p>Die Website wird über Vercel bereitgestellt. Dabei können technische Verbindungsdaten wie IP-Adresse, aufgerufene Seite und Zeitpunkt des Abrufs verarbeitet werden, um die Website auszuliefern, Störungen zu beheben und Missbrauch zu verhindern.</p>
+    {live && <>
+      <h2>Offertanfragen</h2>
+      <p>Zur Bearbeitung Ihrer Anfrage verwenden wir Ihre Angaben zur Pflege, zu Gartenfläche und Ort, Ihren Namen und Ihre Kontaktdaten, gegebenenfalls Ihre Bemerkungen sowie die Information, dass Sie die Datenschutzhinweise gelesen haben. Eine genaue Adresse und Fotos sind hier nicht erforderlich. Wir speichern die Angaben mit einer Referenz, dem Eingangsdatum und dem Bearbeitungsstatus. Wir nutzen Ihren gewählten Kontaktweg für die Rückmeldung zur Anfrage.</p>
+      <p>Das Website-Formular gibt die Angaben serverseitig an Google Apps Script zur Validierung und Speicherung in einer privaten Google-Tabelle weiter. Google versendet ausserdem eine interne E-Mail-Benachrichtigung mit der Referenz und einer Zusammenfassung. Nur Personen mit Berechtigung erhalten Zugriff auf die Tabelle. Gartenpflegebetriebe erhalten die Angaben nicht automatisch; eine spätere Weitergabe setzt die Benennung des Empfängers und eine separate Zustimmung voraus.</p>
+      <p><strong>Aufbewahrung:</strong> {retention}</p>
+    </>}
+    <h2 id="statistik">Statistik</h2>
+    {analyticsEnabled ? <>
+      <p>Google Analytics 4 wird erst nach Ihrer freiwilligen Zustimmung geladen. Damit messen wir Seitenaufrufe und Interaktionen wie Klicks zur Offertseite, Beginn und bestätigte Übermittlung einer Anfrage sowie Fehlerereignisse. Das Tool verwendet Cookies und verarbeitet unter anderem technische Browser- und Nutzungsdaten sowie Cookie-Kennungen. Wir übermitteln keine Namen, E-Mail-Adressen, Telefonnummern, Freitexte oder Anfragereferenzen an Google Analytics.</p>
+      <p>Ihre Wahl wird im Browser gespeichert. Sie können diese jederzeit für die Zukunft ändern. Das Offertformular funktioniert auch ohne Statistik.</p>
+      <p><button class="button secondary" type="button" data-analytics-settings>Statistik-Einstellungen</button></p>
+    </> : <p>Auf dieser Website ist derzeit keine Reichweitenmessung mit Google Analytics aktiv.</p>}
+    <h2>Bearbeitung im Ausland</h2>
+    <p>Die genannten Dienste können Daten auch ausserhalb der Schweiz verarbeiten. Weitere Informationen zu den Diensten finden Sie in den Datenschutzhinweisen von <a href="https://vercel.com/legal/privacy-policy">Vercel</a> und <a href="https://policies.google.com/privacy?hl=de-CH">Google</a>.</p>
+    <h2>Ihre Rechte</h2>
+    {live ? <p>Nutzen Sie das <a href="/offerte/">Online-Formular</a>, wenn Sie Auskunft, Berichtigung oder Löschung Ihrer Daten wünschen oder eine Frage zur Bearbeitung haben.</p> : <p>Das Online-Formular ist in dieser Vorschau noch nicht freigeschaltet.</p>}
+  </div></section>
+</Base>

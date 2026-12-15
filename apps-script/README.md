@@ -1,0 +1,16 @@
+# Gartenpflege Zürich Apps Script backend
+
+## Deploy
+
+1. Open the dedicated private workbook, then **Extensions → Apps Script**. Replace Code.gs with the adjacent source and name the project **Gartenpflege Zürich Backend**. It assumes the Anfragen tab and its 14 headers already exist in the requested order. The E-Mail-Status validation must allow **Ausstehend**, **In Bearbeitung**, **Fehlgeschlagen** and **Gesendet**.
+2. Save and run **configureBackend** from the editor while signed in as the requested notification recipient. Approve the Google Sheet and mail permissions. The bound workbook ID, Google account email and digest salt are stored in Script Properties; none belong in GitHub. Running setup sends no mail.
+3. Deploy a new **Web app** as **Me**, access **Anyone**, description **Gartenpflege Zürich API v1**. Use the /exec URL in server-only Astro configuration. When publishing changes later, edit the existing deployment and switch it to a new version to preserve the URL. Use editor test deployment /dev only for private development.
+4. Confirm the GET response identifies gartenpflege-api-v1. Test a clearly labelled enquiry through the production site and verify the private Sheet row and matching reference, delivery status and recipient inbox. Local service tests: **node --test apps-script/backend.test.mjs**.
+
+## Operations and limitations
+
+- POST uses JSON and returns a JSON envelope. Inspect the envelope, not only the HTTP status. Successful logs contain a reference. A normalized exact replay within 24 hours returns the same reference with duplicate:true. This prevents additional rows, notification emails and conversion events on retries.
+- The Apps Script URL is public; the app does not have caller authentication. Validation, bounded payloads, a honeypot, link limits, durable keyed deduplication and rate limits reduce common abuse. They cannot distinguish a determined bot from a legitimate visitor; a bot can consume the shared limit. The isolated script permits up to 15 attempts from new fingerprints per rolling hour, 55 per rolling day, and three per normalized contact per day. Exact retries are exempt. Apps Script and Gmail have separate quotas. PLZ validation checks Swiss-style four-digit format, not the official Swiss Post directory.
+- The bounded ledger stores keyed fingerprints rather than raw customer values and is pruned when processing submissions. No customer records are served via GET. Emails contain only a summary, private workbook link, and reference; contact details and free text stay in Sheets.
+- When a notification shows Ausstehend or Fehlgeschlagen, select the corresponding row and choose **Gartenpflege → Benachrichtigung für ausgewählte Anfrage erneut senden** in the private spreadsheet, or run retrySelectedNotification from the bound editor. A row left In Bearbeitung may reflect a mail send whose final status update never completed. Check the recipient inbox first; mark Gesendet if it arrived, or set Fehlgeschlagen and retry if delivery did not occur. Gesendet means MailApp accepted the message, not guaranteed inbox arrival.
+- No external referrals, scheduled retries, paid services or Vercel environment variables are needed.

@@ -1,44 +1,32 @@
 # Gartenpflege Abo Zürich
 
-Astro + TypeScript website for a proposed independent referral service, presently **preview only**. This is not a gardening company and does not assert that any partner serves Zurich. No public enquiries are accepted until the activation checklist is complete.
+Swiss Standard German Astro and TypeScript website for an independent Zürich garden-care enquiry project. It is not a gardening company. This repository does not create partner relationships or promise work.
 
-## Pages
-`/`, `/leistungen/`, `/kosten/`, `/offerte/`, `/datenschutz/`, `/impressum/`; `/api/enquiry` server route; `/robots.txt`; production sitemap is generated only when `PUBLIC_LAUNCH_READY=true`.
-
-## Local development
+## Develop and verify
 
 ```sh
 npm install
-cp .env.example .env
 npm run check
 npm test
 npm run build
-npm run dev
+npx playwright install chromium
+npm run test:browser
 ```
 
-The production build uses the Astro Node server adapter and requires Node 20.19+. On Vercel choose Astro framework, connect this GitHub repository, and set `PUBLIC_LAUNCH_READY=false` and `ENABLE_ENQUIRIES=false` for previews. Ensure preview URLs are access-controlled where available, and always contain noindex headers/robots directives. Do not connect the apex domain until legal identity, services and lead handling are approved. **No live preview URL is available until a deployment succeeds.**
+The Vercel adapter runs the Astro project on the server. CI runs on Node 22. No custom Vercel environment variables, private credentials, Redis, or paid external add-ons are needed. Verify the selected Vercel team's existing plan permits commercial use before deploying.
 
-## Before public launch – must complete
+Pages: `/`, `/leistungen/`, `/kosten/`, `/offerte/`, `/datenschutz/`, `/impressum/`; `POST /api/enquiry/`; `/robots.txt`; production-only `/sitemap.xml` and `/llms.txt`.
 
-1. Verify the true operator's legal name, serviceable mailing address and email; set `OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_EMAIL`. Do not repurpose an unrelated company's name/address.
-2. Confirm the exact role (referral, information-only, or direct service), actual coverage and executable service partnerships. Rewrite CTA and description if operations differ; never imply an unverified gardening crew exists.
-3. Verify actual hosting and processor/subprocessor locations, contractual safeguards, retention period (and deletion process), handling of access requests and breach process; replace preview-only privacy text with a complete, approved privacy notice before launch.
-4. Provision dedicated private Upstash Redis; configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` as server-only secrets. Ensure operator has authenticated private access to the queue, and a documented deletion workflow. Store and queue are private; **no public administration UI**. Confirm persistence, backups and storage location.
-5. Choose a confirmed notification inbox and verified sending domain, set `RESEND_API_KEY`, `NOTIFY_FROM_EMAIL`, `NOTIFY_TO_EMAIL`; alternatively establish and monitor the secure queue as the primary intake. Test email failure: database entry must persist and `garden:delivery-failures` must receive an alert. No data is forwarded to gardeners and no contact details are included in notification emails.
-6. Enable public enquiry mode only after cross-device browser QA, validation / rate-limit / storage / notification-failure integration tests against configured staging infrastructure. Set **both** `PUBLIC_LAUNCH_READY=true` and `ENABLE_ENQUIRIES=true` only on approved production environment. The current server handler has per-IP hourly rate limiting and a honeypot, but more advanced distributed bot protection and retention automation may be necessary based on abuse.
-7. Configure Vercel apex `gartenpflege-abo-zuerich.ch` and `www` redirect to apex via `vercel.json`, validate HTTPS cert and canonical response; **do not change unrelated DNS records**.
-8. Add the verified domain to Google Search Console via an appropriate DNS TXT or HTML verification method. When the public site is approved and deployed, submit `https://gartenpflege-abo-zuerich.ch/sitemap-index.xml`; check URL Inspection for canonicals and page indexing. Do not submit preview URLs.
-9. Use real licensed photographs if desired, documenting source and permission. The built-in artwork is original SVG illustration, not an unlicensed stock photograph.
+## Production setup
 
-## Form data behavior and limits
+1. Confirm the legal operator's public name and an actual retention policy and deletion process. Review applicable operator disclosures, the privacy notice and whether the existing form alone is suitable for public contact and privacy-rights requests. Do not add private notification or operator contact details to this public repo. Leave `release.legalReviewApproved` false until the form-only setup is confirmed suitable; if required disclosures or contact options conflict with this setup, pause and resolve that before launching.
+2. Deploy the bound [Apps Script backend](apps-script/README.md) and verify it with a clearly labelled synthetic request. Confirm the row, reference, Gmail receipt and email status. Put its public, non-secret `/exec` URL into `src/lib/production.ts`; never put a credential in that file. The Apps Script access setting is Anyone; basic validation, rate limits and duplicate protection are not strong endpoint authentication. A fixed global throttle can also affect legitimate users after bursts. Monitor quotas and the sheet's failed notification status.
+3. If GA4 is enabled, use only this site's measurement ID. Turn off Enhanced Measurement for the web stream so it cannot send a duplicate page view, capture a form, or read link details. Mark `generate_lead` as a key event. Site tracking requires opt-in and sends only explicit events with sanitised page location and no enquiry fields or reference. Record applicable Google Analytics retention and transfer details in the production notice.
+4. On the validated production path only, set `release.launchApproved` in `src/lib/production.ts` after the legal review, operator name, retention, and storage and notification functionality have been checked. Leave it false when requirements are missing. HTTP preview hosts remain noindex and do not accept enquiries even when code is approved. For staging UI tests use the browser fixtures; they do not write customer data.
+5. In Vercel, connect apex plus www and use the indicated Hostpoint DNS records without editing unrelated records. The apex is canonical and the configured www redirect is permanent. Validate HTTP-to-HTTPS, both domains, correct deployment, valid certificate and all pages.
+6. Verify the real custom-domain enquiry through storage, notification delivery and consent-gated analytics on production. Archive the test row, then verify Search Console ownership, production canonicals, crawler directives and `https://gartenpflege-abo-zuerich.ch/sitemap.xml`. Never submit preview URLs.
 
-- `POST /api/enquiry` accepts small HTML form submissions, validates with Zod server-side, and requires explicit applicant acknowledgement of privacy notice.
-- Disabled previews respond HTTP 503 and cannot store data.
-- Successful submissions are stored under `garden:enquiry:{uuid}` and indexed in `garden:enquiry:queue`. HTTP 201 is returned only after successful storage and queuing. If Redis/queue fails, the endpoint returns 503 (note the possibility of an orphaned record if the queue write fails; operational reconciliation must include a key scan). No automatic referral.
-- Redis `INCR` with 1-hour TTL provides abuse throttling; do not claim it is a comprehensive anti-spam product. The hash uses an IP-derived fingerprint. It should be strengthened with an operator-owned secret for production, since a static salt is susceptible to dictionary reconstruction; preferably use an HMAC keyed by an environment secret.
-- Optionally sends a reference-only Resend notification. If it fails, a separate Redis failure queue is written; notification failure never deletes the enquiry. The error queue itself must be monitored by the operator. If recording delivery failure itself fails, the stored enquiry remains in the primary queue but the specific notification status might not be preserved.
-- The route collects no photos or exact address and no user PII is sent to analytics. No analytics tag is installed.
-- No process for forwarding leads is implemented. For a future partner transfer, identify each recipient and obtain fresh affirmative user consent before coding that workflow.
+A request is only confirmed after the Google backend confirms storage. A timed-out response can leave a stored record; an exact retry returns the original reference and does not fire a second lead event. No customer data is automatically shared with gardening firms. The application does not use analytics on previews. Vercel Hosting and Google Apps Script service limits still apply.
 
 ## Organic search content research, 15 December 2026
 
