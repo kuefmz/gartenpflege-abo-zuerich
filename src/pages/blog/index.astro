@@ -1,0 +1,10 @@
+---
+export const prerender = true;
+import Base from '../../layouts/Base.astro';
+import { articles } from '../../lib/articles';
+const en = Astro.url.pathname.startsWith('/en/');
+const base = en ? '/en/blog/' : '/blog/';
+---
+<Base title={en?'Garden care guides Zurich':'Gartenpflege Ratgeber Zürich'} description={en?'Practical advice on lawn care, garden costs and seasonal maintenance.':'Tipps zu Gartenunterhalt, Rasenpflege, Kosten und saisonalen Gartenarbeiten.'} path={base}>
+<section class="page-hero"><div class="shell"><h1>{en?'Garden care guides':'Ratgeber für Ihren Garten'}</h1><p>{en?'Ten practical guides for planning garden maintenance.':'Zehn praktische Ratgeber für die Planung Ihrer Gartenpflege.'}</p></div></section><section><div class="shell grid2">{articles.map(a=><article class="panel"><h2 style="font-size:1.35rem"><a href={base+a[0]+'/'}>{a[en?2:1]}</a></h2><p>{a[en?4:3].split('. ')[0]}.</p><a href={base+a[0]+'/'}>{en?'Read guide':'Ratgeber lesen'}</a></article>)}</div></section>
+</Base>
