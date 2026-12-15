@@ -22,6 +22,8 @@ export function appsScriptEndpoint(value: string): URL | null {
   }
 }
 
+export function publicSite(url: URL) { return url.origin === siteOrigin; }
+
 export function productionReady(url: URL) {
   const { name, retention } = release.operator;
   return url.origin === siteOrigin && release.launchApproved && release.legalReviewApproved && Boolean(
