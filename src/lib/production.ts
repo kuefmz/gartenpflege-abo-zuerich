@@ -6,7 +6,7 @@ export const publicPaths = ['/', '/leistungen/', '/kosten/', '/offerte/', '/date
 export const release = {
   launchApproved: false as boolean,
   operator: { name: '', address: '', email: '', retention: '' },
-  appsScriptUrl: '',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzvns-kxu-wuKob1HVXQL09rSIK_XXa5_-Z8reYHVCw08JibuBLFJRJ6SA8uX8NNo3c/exec',
   analyticsId: 'G-SL0ZSP1CKB'
 };
 
