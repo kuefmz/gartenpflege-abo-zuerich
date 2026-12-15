@@ -1,10 +1,10 @@
 ---
 import Analytics from '../components/Analytics.astro';
-import { analyticsMeasurementId, productionReady, siteOrigin } from '../lib/production';
+import { analyticsMeasurementId, publicSite, siteOrigin } from '../lib/production';
 interface Props { title: string; description: string; path?: string; }
 const { title, description, path = Astro.url.pathname } = Astro.props;
 const canonical = new URL(path.replace(/\/?$/, '/'), siteOrigin).toString();
-const live = productionReady(Astro.url);
+const live = publicSite(Astro.url);
 const analyticsEnabled = Boolean(analyticsMeasurementId(Astro.url));
 const structured = {
   '@context': 'https://schema.org',
@@ -46,7 +46,7 @@ const structured = {
 <body>
   <a class="skip" href="#content">Zum Inhalt springen</a>
   <header><div class="shell topbar"><a class="brand" href="/" aria-label="Gartenpflege Abo Zürich, Startseite"><img src="/favicon.svg" width="36" height="36" alt="" /><span>Gartenpflege Zürich<small>Im Jahresabo</small></span></a><nav aria-label="Hauptnavigation"><a href="/leistungen/">Leistungen</a><a href="/kosten/">Kosten</a><a class="nav-cta" href="/offerte/">Offerte anfragen</a></nav></div></header>
-  {!live && <div class="notice"><div class="shell"><strong>Vorschau:</strong> Das Angebot wird vorbereitet. Es werden noch keine Anfragen entgegengenommen und keine Einsätze vermittelt.</div></div>}
+  {!live && <div class="notice"><div class="shell"><strong>Testumgebung:</strong> Diese Version ist nicht für öffentliche Anfragen bestimmt.</div></div>}
   <main id="content"><slot /></main>
   <footer><div class="shell"><div><strong>Gartenpflege Abo Zürich</strong><p class="fine">Informationen zur regelmässigen Pflege von Privatgärten. Unabhängiges Anfrageprojekt, kein eigener Gartenbaubetrieb.</p></div><div class="footlinks"><a href="/leistungen/">Leistungen</a><a href="/kosten/">Kosten</a><a href="/offerte/">Anfrage</a><a href="/datenschutz/">Datenschutz</a><a href="/impressum/">Impressum</a>{analyticsEnabled && <button type="button" class="button" data-analytics-settings>Statistik-Einstellungen</button>}</div></div></footer>
   <Analytics />
